@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Sanbot ADBD Starter</string>
+    <string name="app_summary">This app directly restarts adbd on TCP port 5555, then checks whether /sbin/adbd is running and whether port 5555 is listening.</string>
+    <string name="fixed_command_summary">Commands executed:\nsetprop service.adb.tcp.port 5555\nstop adbd\nstart adbd</string>
+    <string name="run_button">Start ADBD On Port 5555</string>
+    <string name="ready_message">Ready. Tap the button to restart adbd directly from this app.</string>
+    <string name="command_running">Running ADBD start command...</string>
+    <string name="command_failed">Unable to execute the shell command: %1$s</string>
+    <string name="command_failed_short">ADBD start failed.</string>
+    <string name="success_title">ADBD Started</string>
+</resources>

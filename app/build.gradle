@@ -1,0 +1,64 @@
+apply plugin: 'com.android.application'
+
+def productVersion = "1.0.001"
+def externalBuildDir = System.getenv("SANBOTADBDSTARTER_BUILD_DIR")
+if (externalBuildDir != null && !externalBuildDir.trim().isEmpty()) {
+    buildDir = file(externalBuildDir)
+}
+
+android {
+    compileSdkVersion 28
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java']
+        }
+    }
+
+    defaultConfig {
+        applicationId "com.fbcti.sanbot.adbdstarter"
+        minSdkVersion 19
+        targetSdkVersion 23
+        versionCode 1
+        versionName productVersion
+    }
+
+    buildTypes {
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all { output ->
+            outputFileName = "Sanbot ADBD Starter-${productVersion}-${variant.buildType.name}.apk"
+        }
+
+        def variantPath = variant.dirName
+        def publishApkTask = tasks.register("publish${variant.name.capitalize()}ApkToOutputs") {
+            doLast {
+                copy {
+                    from("$buildDir/intermediates/apk/${variantPath}")
+                    into("$buildDir/outputs/apk/${variantPath}")
+                    include "*.apk", "output-metadata.json"
+                }
+            }
+        }
+
+        tasks.named("package${variant.name.capitalize()}").configure {
+            finalizedBy(publishApkTask)
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(dir: 'libs', include: ['*.jar', '*.aar'])
+    implementation 'com.android.support:appcompat-v7:28.0.0'
+}
